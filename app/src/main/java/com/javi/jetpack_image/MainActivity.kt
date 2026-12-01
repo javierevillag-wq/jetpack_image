@@ -9,8 +9,9 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.background
-import androidx.compose.foundation.gestures.AnchoredDraggableState.Companion.Saver
+
 import androidx.compose.foundation.gestures.detectDragGestures
+import androidx.compose.foundation.gestures.detectTransformGestures
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.offset
@@ -31,6 +32,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.res.painterResource
@@ -49,7 +51,10 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContent {
+
             imagen()
+            imagenInteractiva()
+
         }
     }
     @SuppressLint("RememberReturnType")
@@ -101,11 +106,11 @@ class MainActivity : ComponentActivity() {
                 Text(text = "Cambiar color fondo",
                     color = Color.White)
             }
-            androidx.compose.foundation.Image(
+            /*androidx.compose.foundation.Image(
                 painter = painterResource(id = R.drawable.foto),
                 contentDescription = "imagen",
                 modifier = Modifier.fillMaxSize()
-            )
+            )*/
             Text(
                 text = "texto sobre imagen",
                 modifier = Modifier
@@ -133,10 +138,40 @@ class MainActivity : ComponentActivity() {
         val blue = random.nextFloat()
         return Color(red, green, blue)
     }
+    @Composable
+    fun imagenInteractiva(){
+        //creamos variable para la escala de la imagen
+        var escala by remember {mutableStateOf(1f)}
+        var posicion by remember {mutableStateOf(Offset.Zero)}
+        var rotacion by remember {mutableStateOf(0f)}
+        Box(modifier = Modifier.fillMaxSize().pointerInput(Unit){
+            detectTransformGestures { _, pan, zoom, rotationAngulo ->
+                escala *= zoom //aplicar zoom
+                posicion += pan //aplicar desplazamiento
+                rotacion += rotationAngulo //aplicar rotación
 
+            }
+        }
+            , contentAlignment = Alignment.Center){
+            androidx.compose.foundation.Image(
+                painter = painterResource(id = R.drawable.foto),
+                contentDescription = "imagen",
+                modifier = Modifier.graphicsLayer(
+                    scaleX = escala.coerceIn(0.5f,5f),
+                    scaleY = escala.coerceIn(0.5f,5f),
+                    translationX = posicion.x,
+                    translationY = posicion.y,
+                    rotationZ = rotacion
+
+                ))
+        }
+
+    }
     @Preview
     @Composable
     fun GreetingPreview() {
         imagen()
+        imagenInteractiva()
+
     }
 }
